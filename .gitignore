@@ -1,0 +1,11 @@
+venv/
+__pycache__/
+*.pyc
+
+# sensitive runtime data
+data/local.key
+data/creds.enc
+data/cache.json
+data/visits.json
+data/debug*.html
+data/debug*.json

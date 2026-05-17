@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MMJ Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:         #050f07;
+      --surface:    #081209;
+      --card:       #0b1a0e;
+      --card2:      #0d1f10;
+      --border:     rgba(58,173,81,.14);
+      --border2:    rgba(58,173,81,.22);
+      --g800:       #133d1a;
+      --g700:       #1a5223;
+      --g600:       #226b2d;
+      --g500:       #2d8f3f;
+      --g400:       #3aad51;
+      --g300:       #5cc472;
+      --g200:       #8dd89e;
+      --g100:       #c4edca;
+      --text:       #e8f7ea;
+      --text2:      #b4d8bb;
+      --muted:      #7aaa84;
+      --muted2:     #4d7554;
+      --amber:      #d4a017;
+      --red:        #c0392b;
+      --nav-h:      60px;
+      --status-h:   44px;
+      --b700:    #1d4ed8;
+      --b600:    #2563eb;
+      --b500:    #3b82f6;
+      --b400:    #60a5fa;
+      --b300:    #93c5fd;
+      --t700:    #0f766e;
+      --t600:    #0d9488;
+      --t500:    #14b8a6;
+      --t400:    #2dd4bf;
+      --t300:    #5eead4;
+      --o700:    #9a3412;
+      --o600:    #c2410c;
+      --o500:    #ea580c;
+      --o400:    #f97316;
+      --o300:    #fb923c;
+      --p700:    #6b21a8;
+      --p600:    #7e22ce;
+      --p500:    #9333ea;
+      --p400:    #a855f7;
+      --p300:    #c084fc;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-top: calc(var(--nav-h) + var(--status-h));
+    }
+
+    /* ── Nav ──────────────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: var(--nav-h);
+      background: rgba(8,18,9,.95);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      display: flex; align-items: center;
+      padding: 0 28px;
+      gap: 16px;
+    }
+    .nav-brand {
+      font-family: 'DM Serif Display', serif;
+      font-size: 21px;
+      color: var(--g300);
+      letter-spacing: .2px;
+      display: flex; align-items: center; gap: 10px;
+      flex: 1;
+    }
+    .nav-brand span { font-size: 22px; }
+    .nav-user {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: .3px;
+      margin-right: 4px;
+    }
+    .btn-refresh {
+      padding: 8px 18px;
+      background: linear-gradient(135deg, var(--g700), var(--g500));
+      border: 1px solid rgba(58,173,81,.25);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .18s;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .btn-refresh:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--g600), var(--g400));
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(26,97,38,.35);
+    }
+    .btn-refresh:disabled { opacity: .5; cursor: default; transform: none; }
+    .btn-logout {
+      padding: 8px 14px;
+      background: transparent;
+      border: 1px solid rgba(58,173,81,.2);
+      border-radius: 8px;
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all .18s;
+      text-decoration: none;
+    }
+    .btn-logout:hover { border-color: var(--g400); color: var(--g300); }
+
+    /* ── Status bar ───────────────────────────────────────────────── */
+    #status-bar {
+      position: fixed; top: var(--nav-h); left: 0; right: 0; z-index: 99;
+      height: var(--status-h);
+      background: rgba(11,26,14,.97);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center;
+      padding: 0 28px; gap: 10px;
+      font-size: 13.5px; color: var(--text2);
+    }
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--g400);
+      flex-shrink: 0;
+      transition: background .3s;
+    }
+    .status-dot.pulse {
+      animation: pulse 1.2s ease-in-out infinite;
+      background: var(--g300);
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: .4; transform: scale(.85); }
+    }
+    #status-msg { flex: 1; }
+    .status-spinner {
+      display: none;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(58,173,81,.2);
+      border-top-color: var(--g400);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    .status-spinner.show { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Main layout ──────────────────────────────────────────────── */
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 28px 48px;
+    }
+
+    /* ── Section headings ─────────────────────────────────────────── */
+    .section-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 18px;
+      color: var(--g300);
+      margin-bottom: 16px;
+      display: flex; align-items: center; gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-title span { font-size: 18px; }
+    .section-title.blue   { color: var(--b300); border-bottom-color: rgba(59,130,246,.18); }
+    .section-title.teal   { color: var(--t300); border-bottom-color: rgba(20,184,166,.18); }
+    .section-title.orange { color: var(--o300); border-bottom-color: rgba(249,115,22,.18); }
+
+    /* ── Card info ────────────────────────────────────────────────── */
+    .card-info-row {
+      display: flex; gap: 16px; margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .info-chip {
+      background: var(--card);
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      padding: 16px 22px;
+      display: flex; align-items: center; gap: 14px;
+      flex: 1; min-width: 200px;
+    }
+    .info-chip-icon { font-size: 28px; line-height: 1; }
+    .info-chip-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .9px; margin-bottom: 5px; }
+    .info-chip-value { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--text); }
+    .info-chip-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: .2px;
+    }
+    .badge-green  { background: rgba(58,173,81,.18);   color: var(--g300); border: 1px solid rgba(58,173,81,.3); }
+    .badge-amber  { background: rgba(212,160,23,.15);  color: #e6b830;     border: 1px solid rgba(212,160,23,.3); }
+    .badge-red    { background: rgba(192,57,43,.18);   color: #e84040;     border: 1px solid rgba(192,57,43,.3); }
+    .badge-blue   { background: rgba(59,130,246,.18);  color: var(--b300); border: 1px solid rgba(59,130,246,.3); }
+    .badge-teal   { background: rgba(20,184,166,.18);  color: var(--t300); border: 1px solid rgba(20,184,166,.3); }
+    .badge-orange { background: rgba(249,115,22,.18);  color: var(--o300); border: 1px solid rgba(249,115,22,.3); }
+    .badge-purple { background: rgba(168,85,247,.18);  color: var(--p300); border: 1px solid rgba(168,85,247,.3); }
+
+    /* ── Limits grid ──────────────────────────────────────────────── */
+    .limits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .limit-card {
+      background: var(--card);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      padding: 20px 22px 18px;
+      transition: border-color .2s;
+    }
+    .limit-card:hover { border-color: rgba(58,173,81,.35); }
+    .limit-header {
+      display: flex; justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .limit-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: 17px;
+      color: var(--text);
+    }
+    .limit-icon { font-size: 20px; }
+    .limit-numbers { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+    .limit-numbers strong { color: var(--text2); font-size: 15px; }
+    .limit-numbers span  { color: var(--muted2); }
+    .bar-track {
+      height: 10px;
+      background: rgba(255,255,255,.05);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width .6s cubic-bezier(.4,0,.2,1), background-color .4s;
+    }
+    .bar-green  { background: linear-gradient(90deg, var(--g600), var(--g400)); }
+    .bar-amber  { background: linear-gradient(90deg, #a87a10, var(--amber)); }
+    .bar-red    { background: linear-gradient(90deg, #8b1a1a, var(--red)); }
+    .bar-blue   { background: linear-gradient(90deg, var(--b600), var(--b400)); }
+    .bar-teal   { background: linear-gradient(90deg, var(--t600), var(--t400)); }
+    .bar-orange { background: linear-gradient(90deg, var(--o600), var(--o400)); }
+    .bar-purple { background: linear-gradient(90deg, var(--p600), var(--p400)); }
+    .limit-remaining { font-size: 12px; color: var(--muted); text-align: right; }
+    .limit-remaining strong { color: var(--text2); }
+
+    /* ── Two-column section ───────────────────────────────────────── */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* ── Table ────────────────────────────────────────────────────── */
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .table-header {
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    thead th {
+      background: rgba(13,31,16,.7);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .9px;
+      padding: 10px 16px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background .15s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(58,173,81,.04); }
+    tbody td {
+      padding: 10px 16px;
+      color: var(--text2);
+      vertical-align: middle;
+    }
+    .no-data {
+      padding: 32px 22px;
+      text-align: center;
+      color: var(--muted2);
+      font-size: 13.5px;
+      font-style: italic;
+    }
+
+    /* ── Dispensary sidebar ───────────────────────────────────────── */
+    .disp-panel {
+      background: var(--card);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .disp-header {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .disp-list { padding: 8px 0; }
+    .disp-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 20px;
+      color: var(--text2);
+      font-size: 14px;
+      border-bottom: 1px solid var(--border);
+      transition: background .15s;
+    }
+    .disp-item:last-child { border-bottom: none; }
+    .disp-item:hover { background: rgba(58,173,81,.04); }
+    .disp-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--g400);
+      flex-shrink: 0;
+    }
+    .disp-empty {
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--muted2);
+      font-size: 13px;
+      font-style: italic;
+    }
+
+    /* ── Deals grid ───────────────────────────────────────────────── */
+    .deals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .deal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 18px 20px;
+      transition: border-color .2s, transform .15s;
+    }
+    .deal-card:hover {
+      border-color: rgba(249,115,22,.35);
+      transform: translateY(-2px);
+    }
+    .deal-dispensary {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--o400);
+      text-transform: uppercase;
+      letter-spacing: .9px;
+      margin-bottom: 8px;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .deal-text {
+      font-size: 13.5px;
+      color: var(--text2);
+      line-height: 1.55;
+    }
+    .deal-link {
+      display: inline-flex; align-items: center; gap: 5px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--o300);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color .15s;
+    }
+    .deal-link:hover { color: var(--o400); }
+    .deals-empty {
+      grid-column: 1/-1;
+      text-align: center;
+      color: var(--muted2);
+      padding: 32px;
+      font-size: 13.5px;
+      font-style: italic;
+    }
+    /* ── Renewal banner ──────────────────────────────────────────── */
+    .renewal-banner {
+      border-radius: 12px;
+      padding: 14px 20px;
+      margin-bottom: 22px;
+      display: flex; align-items: center; gap: 14px;
+      font-size: 14px; font-weight: 500;
+    }
+    .renewal-banner.urgent {
+      background: rgba(192,57,43,.18);
+      border: 1px solid rgba(192,57,43,.4);
+      color: #f08080;
+    }
+    .renewal-banner.warn {
+      background: rgba(212,160,23,.14);
+      border: 1px solid rgba(212,160,23,.35);
+      color: #e6c040;
+    }
+    .renewal-banner.ok {
+      background: rgba(58,173,81,.10);
+      border: 1px solid rgba(58,173,81,.25);
+      color: var(--g300);
+    }
+    .renewal-banner-icon { font-size: 22px; flex-shrink: 0; }
+    .renewal-banner-text { flex: 1; line-height: 1.5; }
+    .renewal-banner-text strong { font-weight: 600; }
+    .renewal-banner-link {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 13px; font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: opacity .18s;
+    }
+    .renewal-banner.urgent .renewal-banner-link {
+      background: rgba(192,57,43,.3); color: #ffaaaa;
+      border: 1px solid rgba(192,57,43,.5);
+    }
+    .renewal-banner.warn .renewal-banner-link {
+      background: rgba(212,160,23,.22); color: #f0d060;
+      border: 1px solid rgba(212,160,23,.4);
+    }
+    .renewal-banner.ok .renewal-banner-link {
+      background: rgba(58,173,81,.15); color: var(--g300);
+      border: 1px solid rgba(58,173,81,.3);
+    }
+    .renewal-banner-link:hover { opacity: .8; }
+
+    /* ── Check-in grid ────────────────────────────────────────────── */
+    .checkin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .checkin-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 16px 16px 14px;
+      display: flex; flex-direction: column; gap: 10px;
+      min-height: 150px;
+      transition: border-color .2s, transform .15s;
+    }
+    .checkin-card:hover { border-color: rgba(20,184,166,.3); transform: translateY(-2px); }
+    .checkin-card.visited-today {
+      border-color: rgba(20,184,166,.45);
+      background: rgba(15,118,110,.2);
+    }
+    .checkin-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: 15px; color: var(--text);
+      line-height: 1.2;
+    }
+    .checkin-last {
+      font-size: 11.5px; color: var(--muted);
+      min-height: 16px;
+    }
+    .checkin-last.today { color: var(--t400); font-weight: 600; }
+    .checkin-actions { display: flex; gap: 8px; align-items: center; margin-top: auto; }
+    .btn-checkin {
+      flex: 1;
+      padding: 7px 10px;
+      background: linear-gradient(135deg, var(--t700), var(--t500));
+      border: 1px solid rgba(20,184,166,.25);
+      border-radius: 7px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12.5px; font-weight: 600;
+      cursor: pointer;
+      transition: all .18s;
+      text-align: center;
+    }
+    .btn-checkin:hover { background: linear-gradient(135deg, var(--t600), var(--t400)); }
+    .btn-checkin:active { transform: scale(.97); }
+    .btn-checkin.checked-in {
+      background: rgba(20,184,166,.15);
+      border-color: rgba(20,184,166,.4);
+      color: var(--t300);
+      cursor: default;
+    }
+    .btn-deals {
+      display: block;
+      padding: 7px 10px;
+      background: transparent;
+      border: 1px solid var(--border2);
+      border-radius: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      text-decoration: none;
+      text-align: center;
+      transition: all .18s;
+    }
+    .btn-deals:hover { border-color: var(--t400); color: var(--t300); }
+  </style>
+</head>
+<body>
+
+<!-- ── Nav ─────────────────────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-brand">
+    <span>🌿</span> MMJ Dashboard
+  </div>
+  <span class="nav-user">{{ username }}</span>
+  <button class="btn-refresh" id="refresh-btn" onclick="doRefresh()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
+    Refresh
+  </button>
+  <a class="btn-logout" href="/logout">Sign Out</a>
+</nav>
+
+<!-- ── Status bar ───────────────────────────────────────────────────────── -->
+<div id="status-bar">
+  <div class="status-dot" id="status-dot" {% if status.running %}class="status-dot pulse"{% endif %}></div>
+  <div id="status-msg">{{ status.message }}</div>
+  <div class="status-spinner {% if status.running %}show{% endif %}" id="spinner"></div>
+</div>
+
+<!-- ── Main content ─────────────────────────────────────────────────────── -->
+<main>
+
+  <!-- Purchase limits -->
+  <div class="section-title"><span>📊</span> Dispensable Amounts Remaining</div>
+  <div class="limits-grid">
+    {% if data.limits %}
+      {% for product, d in data.limits.items() %}
+        {% set dispensable = d.dispensable | default(d.total | float - d.used | float) | float %}
+        {% set total       = d.total | float %}
+        {% set remaining_pct = ((dispensable / total) * 100) | round | int if total > 0 else 0 %}
+        {% set remaining_pct = [remaining_pct, 100] | min %}
+        {% set remaining_pct = [remaining_pct, 0]   | max %}
+        {% if remaining_pct > 60 %}
+          {% set bar_class = 'bar-green' %}
+          {% set badge_class = 'badge-green' %}
+        {% elif remaining_pct > 30 %}
+          {% set bar_class = 'bar-amber' %}
+          {% set badge_class = 'badge-amber' %}
+        {% else %}
+          {% set bar_class = 'bar-red' %}
+          {% set badge_class = 'badge-red' %}
+        {% endif %}
+      <div class="limit-card">
+        <div class="limit-header">
+          <div class="limit-name">{{ product }}</div>
+          <div class="limit-icon">{{ d.icon | default('🌿') }}</div>
+        </div>
+        <div class="limit-numbers">
+          <strong>{{ dispensable | round(3) }} {{ d.unit }}</strong>
+          <span> dispensable of {{ total }} {{ d.unit }}</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill {{ bar_class }}" style="width: {{ remaining_pct }}%"></div>
+        </div>
+        <div class="limit-remaining">
+          <span class="badge {{ badge_class }}">{{ remaining_pct }}% remaining</span>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div style="grid-column:1/-1;color:var(--muted2);font-style:italic;padding:24px 0">
+        No limit data yet — click Refresh to load from OMMU portal.
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- ── Renewal alert banner ──────────────────────────────────── -->
+  {% if data.card and data.card.days_remaining is not none %}
+    {% set days = data.card.days_remaining %}
+    {% if days <= 30 %}{% set banner_cls = 'urgent' %}{% set banner_icon = '🚨' %}
+    {% elif days <= 60 %}{% set banner_cls = 'warn' %}{% set banner_icon = '⚠️' %}
+    {% else %}{% set banner_cls = 'ok' %}{% set banner_icon = '✅' %}
+    {% endif %}
+  <div class="renewal-banner {{ banner_cls }}">
+    <div class="renewal-banner-icon">{{ banner_icon }}</div>
+    <div class="renewal-banner-text">
+      {% if days <= 0 %}
+        <strong>Your card has expired.</strong> Renew immediately to maintain access.
+      {% elif days <= 30 %}
+        <strong>Card expires in {{ days }} day{{ 's' if days != 1 else '' }}!</strong>
+        Your card expires on {{ data.card.expiration }} — renew now to avoid losing access.
+      {% elif days <= 60 %}
+        <strong>Renewal coming up in {{ days }} days.</strong>
+        Card expires {{ data.card.expiration }}. You can begin your renewal now.
+      {% else %}
+        Card expires {{ data.card.expiration }} — {{ days }} days remaining.
+      {% endif %}
+    </div>
+    <a class="renewal-banner-link"
+       href="https://mmuregistry.flhealth.gov/Public/LogIn"
+       target="_blank" rel="noopener">
+      Start Renewal ↗
+    </a>
+  </div>
+  {% endif %}
+
+  <!-- Card info row -->
+  <div class="card-info-row">
+    {% if data.card and data.card.expiration %}
+    <div class="info-chip">
+      <div class="info-chip-icon">💳</div>
+      <div>
+        <div class="info-chip-label">Card Expiration</div>
+        <div class="info-chip-value">{{ data.card.expiration }}</div>
+        {% if data.card.days_remaining is not none %}
+        <div class="info-chip-sub">
+          {% set d = data.card.days_remaining %}
+          {% if d > 60 %}
+            <span class="badge badge-green">{{ d }} days remaining</span>
+          {% elif d > 30 %}
+            <span class="badge badge-amber">{{ d }} days remaining</span>
+          {% else %}
+            <span class="badge badge-red">{{ d }} days — renew soon!</span>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% else %}
+    <div class="info-chip">
+      <div class="info-chip-icon">💳</div>
+      <div>
+        <div class="info-chip-label">Card Expiration</div>
+        <div class="info-chip-value" style="color:var(--muted);font-size:15px">Refresh to load</div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if data.card and data.card.number %}
+    <div class="info-chip">
+      <div class="info-chip-icon">🪪</div>
+      <div>
+        <div class="info-chip-label">Card Number</div>
+        <div class="info-chip-value" style="font-size:16px">{{ data.card.number }}</div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="info-chip">
+      <div class="info-chip-icon">🌿</div>
+      <div>
+        <div class="info-chip-label">Authorizations</div>
+        <div class="info-chip-value">3</div>
+        <div class="info-chip-sub" style="color:var(--g300)">Low-THC · Medical · Smoking</div>
+      </div>
+    </div>
+
+    <div class="info-chip">
+      <div class="info-chip-icon">📋</div>
+      <div>
+        <div class="info-chip-label">Prescription Orders</div>
+        <div class="info-chip-value">{{ data.order_total | default(data.purchases | length) }}</div>
+        <div class="info-chip-sub">Total on file</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History + Dispensaries -->
+  <div class="two-col">
+    <div class="table-wrap">
+      <div class="table-header">
+        <div class="section-title blue" style="margin-bottom:0;border:none;padding:0">
+          <span>🗂</span> Order History
+          {% if data.order_total %}<small style="font-family:'DM Sans',sans-serif;font-size:12px;color:var(--muted);margin-left:8px">showing 10 of {{ data.order_total }}</small>{% endif %}
+        </div>
+      </div>
+      {% if data.purchases %}
+        {% set headers = data.purchases[0].keys() | list %}
+        <table>
+          <thead>
+            <tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr>
+          </thead>
+          <tbody>
+            {% for row in data.purchases %}
+            <tr>
+              {% for h in headers %}
+              <td>
+                {% if h == 'Status' %}
+                  {% if row.get(h) == 'Open' %}
+                    <span class="badge badge-green">Open</span>
+                  {% elif row.get(h) == 'Scheduled' %}
+                    <span class="badge badge-amber">Scheduled</span>
+                  {% else %}
+                    <span class="badge" style="background:rgba(255,255,255,.06);color:var(--muted);border:1px solid rgba(255,255,255,.1)">{{ row.get(h,'—') }}</span>
+                  {% endif %}
+                {% else %}
+                  {{ row.get(h, '—') }}
+                {% endif %}
+              </td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="no-data">No order history yet — click Refresh to load from OMMU portal.</div>
+      {% endif %}
+    </div>
+
+    <div class="disp-panel">
+      <div class="disp-header">
+        <div class="section-title blue" style="margin-bottom:0;border:none;padding:0">
+          <span>👨‍⚕️</span> Patient Info
+        </div>
+      </div>
+      <div class="disp-list">
+        {% if data.card.number %}
+        <div class="disp-item"><div class="disp-dot"></div><strong style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.8px">Card #</strong>&nbsp;&nbsp;{{ data.card.number }}</div>
+        {% endif %}
+        <div class="disp-item"><div class="disp-dot"></div><strong style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.8px">Status</strong>&nbsp;&nbsp;<span class="badge badge-green">Active</span></div>
+        <div class="disp-item"><div class="disp-dot"></div><strong style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.8px">Patient</strong>&nbsp;&nbsp;P4KH7360</div>
+        <div class="disp-item"><div class="disp-dot"></div><strong style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.8px">Physician</strong>&nbsp;&nbsp;Koutelos, K.</div>
+        <div class="disp-item" style="flex-direction:column;align-items:flex-start;gap:4px">
+          <div style="font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:.8px;font-weight:600">Authorizations</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.7">
+            Low-THC Cannabis<br>Medical Marijuana<br>Smoking Marijuana
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Today's deals -->
+  <div class="section-title orange"><span>🏷</span> Today's Deals &amp; Coupons</div>
+  <div class="deals-grid">
+    {% if data.deals %}
+      {% for deal in data.deals %}
+      <div class="deal-card">
+        <div class="deal-dispensary">
+          <svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="var(--o400)"/></svg>
+          {{ deal.dispensary }}
+        </div>
+        <div class="deal-text">{{ deal.deal }}</div>
+        <a class="deal-link" href="{{ deal.url }}" target="_blank" rel="noopener">
+          View deals
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="deals-empty">Deals will appear after refresh. Check Trulieve, Surterra, Curaleaf, Liberty, Fluent &amp; MUV.</div>
+    {% endif %}
+  </div>
+
+  <!-- ── Dispensary check-in ───────────────────────────────────── -->
+  <div class="section-title teal"><span>📍</span> Dispensary Check-In</div>
+  <div class="checkin-grid" id="checkin-grid">
+    {% for name, deals_url in dispensaries.items() %}
+      {% set disp_visits = visits.get(name, []) %}
+      {% set last = disp_visits[0] if disp_visits else none %}
+      {% set is_today = (last and last.date == today) %}
+    <div class="checkin-card {% if is_today %}visited-today{% endif %}" id="card-{{ name | replace(' ', '-') }}">
+      <div class="checkin-name">{{ name }}</div>
+      <div class="checkin-last {% if is_today %}today{% endif %}" id="last-{{ name | replace(' ', '-') }}">
+        {% if last %}
+          {% if is_today %}✓ Visited today at {{ last.time }}
+          {% else %}Last: {{ last.date }} at {{ last.time }}{% endif %}
+        {% else %}No visits logged{% endif %}
+      </div>
+      <div class="checkin-actions">
+        <button class="btn-checkin {% if is_today %}checked-in{% endif %}"
+                id="btn-{{ name | replace(' ', '-') }}"
+                onclick="checkIn('{{ name }}')"
+                {% if is_today %}disabled{% endif %}>
+          {% if is_today %}✓ Checked In{% else %}Check In{% endif %}
+        </button>
+      </div>
+      <a class="btn-deals" href="{{ deals_url }}" target="_blank" rel="noopener">🏷 View Deals</a>
+    </div>
+    {% endfor %}
+  </div>
+
+</main>
+
+<script>
+  let _polling = null;
+
+  function updateUI(s) {
+    const dot     = document.getElementById('status-dot');
+    const msg     = document.getElementById('status-msg');
+    const spinner = document.getElementById('spinner');
+    const btn     = document.getElementById('refresh-btn');
+
+    msg.textContent = s.message;
+
+    if (s.running) {
+      dot.classList.add('pulse');
+      spinner.classList.add('show');
+      btn.disabled = true;
+      btn.innerHTML = `
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="animation:spin .8s linear infinite"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+        Refreshing…`;
+    } else {
+      dot.classList.remove('pulse');
+      spinner.classList.remove('show');
+      btn.disabled = false;
+      btn.innerHTML = `
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
+        Refresh`;
+    }
+  }
+
+  function startPolling() {
+    if (_polling) return;
+    _polling = setInterval(async () => {
+      try {
+        const r = await fetch('/status');
+        const s = await r.json();
+        updateUI(s);
+        if (!s.running) {
+          clearInterval(_polling);
+          _polling = null;
+          if (s.last_run) {
+            setTimeout(() => location.reload(), 600);
+          }
+        }
+      } catch(e) {
+        clearInterval(_polling);
+        _polling = null;
+      }
+    }, 1500);
+  }
+
+  async function doRefresh() {
+    const btn = document.getElementById('refresh-btn');
+    btn.disabled = true;
+    try {
+      await fetch('/refresh', { method: 'POST' });
+      startPolling();
+    } catch(e) {
+      btn.disabled = false;
+    }
+  }
+
+  // Auto-start polling if a scrape is already in progress when page loads
+  {% if status.running %}
+  startPolling();
+  {% endif %}
+
+  async function checkIn(name) {
+    const slug = name.replace(/ /g, '-');
+    const btn  = document.getElementById('btn-' + slug);
+    const last = document.getElementById('last-' + slug);
+    const card = document.getElementById('card-' + slug);
+    btn.disabled = true;
+    btn.textContent = 'Logging…';
+    try {
+      const r = await fetch('/checkin', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({dispensary: name})
+      });
+      const data = await r.json();
+      if (data.ok) {
+        btn.textContent = '✓ Checked In';
+        btn.classList.add('checked-in');
+        last.textContent = '✓ Visited today at ' + data.entry.time;
+        last.classList.add('today');
+        card.classList.add('visited-today');
+      } else {
+        btn.disabled = false;
+        btn.textContent = 'Check In';
+      }
+    } catch(e) {
+      btn.disabled = false;
+      btn.textContent = 'Check In';
+    }
+  }
+</script>
+</body>
+</html>

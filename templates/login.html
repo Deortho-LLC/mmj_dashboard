@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MMJ Dashboard — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:        #04100607;
+      --surface:   #071209;
+      --card:      #0b1a0e;
+      --border:    rgba(58,173,81,.16);
+      --g700:      #1a5223;
+      --g600:      #226b2d;
+      --g500:      #2d8f3f;
+      --g400:      #3aad51;
+      --g300:      #5cc472;
+      --g200:      #8dd89e;
+      --text:      #e8f7ea;
+      --text2:     #b4d8bb;
+      --muted:     #7aaa84;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #050f07;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image:
+        radial-gradient(ellipse 70% 55% at 8% 5%, rgba(26,97,38,.22) 0%, transparent 100%),
+        radial-gradient(ellipse 60% 50% at 92% 95%, rgba(13,33,16,.5) 0%, transparent 100%);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 52px 44px 44px;
+      width: 100%;
+      max-width: 430px;
+      box-shadow:
+        0 32px 80px rgba(0,0,0,.55),
+        0 0 0 1px rgba(58,173,81,.05),
+        inset 0 1px 0 rgba(92,196,114,.06);
+    }
+    .logo { text-align: center; margin-bottom: 36px; }
+    .logo-icon { font-size: 54px; line-height: 1; margin-bottom: 14px; display: block; }
+    .logo h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 31px;
+      color: var(--g300);
+      letter-spacing: .2px;
+    }
+    .logo p { color: var(--muted); font-size: 13px; margin-top: 7px; letter-spacing: .2px; }
+    .error {
+      background: rgba(200,50,50,.1);
+      border: 1px solid rgba(200,50,50,.28);
+      border-radius: 10px;
+      color: #ff9494;
+      padding: 11px 15px;
+      font-size: 13.5px;
+      margin-bottom: 22px;
+    }
+    .fg { margin-bottom: 20px; }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      margin-bottom: 9px;
+    }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(4,10,5,.8);
+      border: 1px solid rgba(58,173,81,.18);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: border-color .18s, box-shadow .18s;
+    }
+    input[type="text"]:focus, input[type="password"]:focus {
+      border-color: var(--g500);
+      box-shadow: 0 0 0 3px rgba(45,143,63,.2);
+    }
+    input::placeholder { color: rgba(122,170,132,.35); }
+    .btn {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, var(--g700), var(--g500));
+      border: 1px solid rgba(58,173,81,.2);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+      letter-spacing: .3px;
+      margin-top: 4px;
+    }
+    .btn:hover {
+      background: linear-gradient(135deg, var(--g600), var(--g400));
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(26,97,38,.38);
+    }
+    .btn:active { transform: translateY(0); }
+    .divider { height: 1px; background: var(--border); margin: 28px 0 22px; }
+    .note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.65;
+    }
+    .note strong { color: var(--g400); font-weight: 500; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">
+      <span class="logo-icon">🌿</span>
+      <h1>MMJ Dashboard</h1>
+      <p>Florida Medical Marijuana Patient Portal</p>
+    </div>
+
+    {% if error %}
+    <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST">
+      <div class="fg">
+        <label for="username">OMMU Portal Username</label>
+        <input type="text" id="username" name="username"
+               value="{{ pre_username or '' }}"
+               autocomplete="username"
+               placeholder="Your OMMU username"
+               autofocus required>
+      </div>
+      <div class="fg">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password"
+               autocomplete="current-password"
+               placeholder="Your OMMU password" required>
+      </div>
+      <button type="submit" class="btn">Sign In &amp; Load Dashboard →</button>
+    </form>
+
+    <div class="divider"></div>
+    <div class="note">
+      <strong>🔒 Credentials encrypted &amp; stored locally.</strong><br>
+      Nothing ever leaves your machine.
+    </div>
+  </div>
+</body>
+</html>

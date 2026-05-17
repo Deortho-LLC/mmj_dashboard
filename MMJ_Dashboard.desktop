@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.1
+Type=Application
+Name=MMJ Dashboard
+GenericName=Medical Marijuana Patient Dashboard
+Comment=Florida OMMU patient portal dashboard (localhost:5050)
+Exec=bash -c '$HOME/mmj_dashboard/venv/bin/python $HOME/mmj_dashboard/mmj_dashboard.py & sleep 3 && (xdg-open http://localhost:5050 || sensible-browser http://localhost:5050 || x-www-browser http://localhost:5050)'
+Icon=applications-science
+Terminal=false
+StartupNotify=true
+Categories=Health;Network;
+Keywords=mmj;marijuana;cannabis;medical;florida;ommu;
